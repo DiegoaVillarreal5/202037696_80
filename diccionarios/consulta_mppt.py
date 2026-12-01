@@ -28,16 +28,20 @@ mppt_phocos = {
 PARAMETROS = {
     "0x10": ("Voltaje del Arreglo FV", "V", "1 si V > Vmax"),
     "0x11": ("Corriente de Carga", "A", "1 si I > Imax"),
-    "0x15": ("Estado del Relevador", "(0 = abierto, 1 = cerrado)", "1 si está energizado"),
+    "0x15": (
+        "Estado del Relevador",
+        "(0 = abierto, 1 = cerrado)",
+        "1 si está energizado",
+    ),
 }
 
-MAX_INTENTOS = 5   # el ciclo nunca da más de 5 vueltas
+MAX_INTENTOS = 5  # el ciclo nunca da más de 5 vueltas
 MAX_LARGO = 30     # se descarta cualquier texto más largo
 DIR_MAX = 0xFF     # dirección máxima válida (1 byte)
 
 
 def a_direccion(texto):
-    """Convierte '0x10' o '10' en la clave '0x10'. Devuelve None si no es válida."""
+    """Convierte '0x10' o '10' en la clave '0x10' (None si no es válida)."""
     try:
         valor = int(texto, 16)
     except ValueError:
@@ -46,10 +50,11 @@ def a_direccion(texto):
 
 
 def buscar(consulta):
-    """Busca por dirección hex o por nombre del parámetro. Devuelve (clave, registro)."""
+    """Busca por dirección hex o por nombre. Devuelve (clave, registro)."""
     clave = a_direccion(consulta)
     if clave is None and len(consulta) >= 3:
-        coincide = [k for k, p in PARAMETROS.items() if consulta.lower() in p[0].lower()]
+        coincide = [k for k, p in PARAMETROS.items()
+                    if consulta.lower() in p[0].lower()]
         clave = coincide[0] if len(coincide) == 1 else None
     return clave, mppt_phocos.get(clave)
 
@@ -59,7 +64,8 @@ def mostrar(clave, reg):
     print(f"  Registro {clave} - {nombre}")
     print("  Origen        :", reg.get("hardware_source", "N/D"))
     print("  Límite seguro :", reg.get("max_safe_value", "N/D"), unidad)
-    print("  Bandera       :", reg.get("system_flag", "N/D"), f"({condicion})\n")
+    bandera = reg.get("system_flag", "N/D")
+    print("  Bandera       :", bandera, f"({condicion})\n")
 
 
 print("Registros disponibles (mapa Modbus Phocos MPPT):")
